@@ -1,0 +1,6 @@
+{
+  "dependencies": {
+    "survey-core": "^3.2.7",
+    "survey-js-ui": "^3.2.7"
+  }
+}
