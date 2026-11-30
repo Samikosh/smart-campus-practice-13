@@ -1,0 +1,41 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>B-204 | Assignment 06</title><style>*{box-sizing:border-box}body{background:#edf2f6;color:#142d43;font:17px/1.5 system-ui,sans-serif;margin:0}main{max-width:830px;margin:4vh auto;padding:24px}small{color:#35617c;font-weight:bold;letter-spacing:.12em}h1{font-size:clamp(32px,6vw,54px);line-height:1.05}section,details{background:white;border:1px solid #c5d7e2;border-radius:14px;padding:22px 28px;margin:16px 0}label{display:block;margin:12px 0}input[type=number],select{display:block;font:inherit;padding:7px;max-width:100%}button{background:#124f74;color:white;border:0;border-radius:6px;padding:10px 16px;font:inherit;cursor:pointer}output{display:block;margin-top:15px;font-weight:650}summary{cursor:pointer;font-weight:650}
+</style>
+<main><small>SMART CAMPUS / ASSIGNMENT 06</small><h1>Room B-204</h1><p>Campus clock <b>09:00</b> · Existing class <b>10:00–11:00</b></p>
+<section><h2>Check availability</h2><form novalidate><label>Start time (minutes after midnight)<input name="start" type="number" value="720"></label><label>Duration (minutes)<input name="duration" type="number" value="30"></label><label><input name="blocked" type="checkbox"> Room blocked</label><button>Check room</button><output aria-live="polite"></output><noscript>Enable JavaScript to check this room.</noscript></form></section></main>
+<script id="logic">const booking = Object.freeze({start: 600, end: 660});
+function validate(start, duration) {
+  if (!Number.isInteger(start) || start <= 540 || start > 1439) return 'START';
+  if (!Number.isInteger(duration) || duration < 1 || duration > 120 || start + duration > 1440) return 'DURATION';
+  return null;
+}
+function check(start, duration, blocked) {
+  const error = validate(start, duration);
+  if (error) return error;
+  if (blocked) return 'BLOCKED';
+  if (start < booking.end && start + duration > booking.start) return 'OVERLAP';
+  return 'FREE';
+}
+</script>
+<script>
+const reasons={FREE:'Room is available.',OVERLAP:'The request overlaps the existing class.',BLOCKED:'The room is blocked.',START:'Choose a whole start minute from 541 to 1439.',DURATION:'Choose 1–120 whole minutes ending within today.'};
+const form=document.querySelector('form'), output=form.querySelector('output');
+function clearDecision() {
+  output.textContent='';
+  delete output.dataset.code;
+  delete output.dataset.available;
+}
+form.addEventListener('input',clearDecision);
+form.addEventListener('submit',event=>{
+  event.preventDefault();
+  clearDecision();
+  const fields=form.elements;
+  try {
+    const code=check(fields.start.valueAsNumber,fields.duration.valueAsNumber,fields.blocked.checked);
+    output.textContent=code+' · '+reasons[code];
+    output.dataset.code=code;
+    output.dataset.available=String(code==='FREE');
+  } catch {
+    output.textContent='Checker unavailable. Reload the file and try again.';
+  }
+});
+</script></html>
