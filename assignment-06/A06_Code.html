@@ -31,7 +31,12 @@ form.addEventListener('submit',event=>{
   const fields=form.elements;
   try {
     const code=check(fields.start.valueAsNumber,fields.duration.valueAsNumber,fields.blocked.checked);
-    output.textContent=code+' · '+reasons[code];
+    const duration = fields.duration.valueAsNumber;
+    const exceedsLimit = code === 'DURATION' && Number.isInteger(duration) && duration > 120;
+    const message = exceedsLimit
+      ? 'Maximum duration is 120 minutes. Shorten your request to 120 minutes or less.'
+      : reasons[code];
+    output.textContent = code + ' · ' + message;
     output.dataset.code=code;
     output.dataset.available=String(code==='FREE');
   } catch {
